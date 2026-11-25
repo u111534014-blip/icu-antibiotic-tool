@@ -26,8 +26,9 @@ import CriticalCareNutritionTool from './CriticalCareNutritionTool';
 import TransplantTDM from './TransplantTDM';
 import TheophyllineTDM from './TheophyllineTDM';
 import InfectiveEndocarditisTool from './InfectiveEndocarditisTool';
+import StatusEpilepticusTool from './StatusEpilepticusTool';
 
-type Page = "dose" | "vancoTDM" | "amikacinTDM" | "digoxinTDM" | "depakineTDM" | "transplantTDM" | "theophyllineTDM" | "prepRef" | "tbGuideline" | "aidsGuideline" | "endocarditisTool" | "septicShock" | "insulinTool" | "heparinTool" | "electrolyteTool" | "acidBaseTool" | "ardsTool" | "flotracGuide" | "hfGuide" | "loopDiureticTool" | "aclsTool" | "thyroidStormTool" | "criticalNutritionTool";
+type Page = "dose" | "vancoTDM" | "amikacinTDM" | "digoxinTDM" | "depakineTDM" | "transplantTDM" | "theophyllineTDM" | "prepRef" | "tbGuideline" | "aidsGuideline" | "endocarditisTool" | "septicShock" | "insulinTool" | "heparinTool" | "electrolyteTool" | "acidBaseTool" | "ardsTool" | "flotracGuide" | "hfGuide" | "loopDiureticTool" | "aclsTool" | "thyroidStormTool" | "criticalNutritionTool" | "statusEpilepticusTool";
 type MenuIconName = "pill" | "chart" | "syringe" | "book" | "alert" | "lungs" | "heart" | "drop" | "shield" | "bolt" | "lab" | "nutrition";
 
 const MENU_ITEMS: Array<{ id: Page; label: string; icon: MenuIconName }> = [
@@ -44,6 +45,7 @@ const MENU_ITEMS: Array<{ id: Page; label: string; icon: MenuIconName }> = [
   { id: "endocarditisTool", label: "感染性心內膜炎", icon: "heart" },
   { id: "septicShock", label: "Sepsis / Septic shock", icon: "alert" },
   { id: "aclsTool", label: "ACLS 急救流程", icon: "alert" },
+  { id: "statusEpilepticusTool", label: "癲癇重積狀態", icon: "bolt" },
   { id: "ardsTool", label: "ARDS / 呼吸器", icon: "lungs" },
   { id: "flotracGuide", label: "FloTrac / 血流動力學", icon: "chart" },
   { id: "hfGuide", label: "HF guideline 對照", icon: "heart" },
@@ -897,7 +899,7 @@ export default function App() {
 
   const drugList: DrugListItem[] = Object.entries(DRUG_REGISTRY).map(([id, cfg]) => ({ id, ...cfg }));
   const isDesktop = viewportWidth >= 900;
-  const widePages = ["dose", "vancoTDM", "amikacinTDM", "digoxinTDM", "depakineTDM", "transplantTDM", "theophyllineTDM", "prepRef", "tbGuideline", "aidsGuideline", "endocarditisTool", "septicShock", "insulinTool", "heparinTool", "electrolyteTool", "acidBaseTool", "ardsTool", "flotracGuide", "hfGuide", "loopDiureticTool", "aclsTool", "thyroidStormTool", "criticalNutritionTool"].includes(page);
+  const widePages = ["dose", "vancoTDM", "amikacinTDM", "digoxinTDM", "depakineTDM", "transplantTDM", "theophyllineTDM", "prepRef", "tbGuideline", "aidsGuideline", "endocarditisTool", "septicShock", "insulinTool", "heparinTool", "electrolyteTool", "acidBaseTool", "ardsTool", "flotracGuide", "hfGuide", "loopDiureticTool", "aclsTool", "thyroidStormTool", "criticalNutritionTool", "statusEpilepticusTool"].includes(page);
   const containerStyle = {
     ...S.container,
     maxWidth: isDesktop ? (widePages ? 1040 : 760) : 460,
@@ -956,6 +958,8 @@ export default function App() {
           <SepticShock />
         ) : page === "aclsTool" ? (
           <ACLSTool />
+        ) : page === "statusEpilepticusTool" ? (
+          <StatusEpilepticusTool />
         ) : page === "ardsTool" ? (
           <ARDSTool />
         ) : page === "flotracGuide" ? (

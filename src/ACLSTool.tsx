@@ -96,10 +96,11 @@ function NoteCard({ title, children, open = false }: { title: string; children: 
   );
 }
 
-function SmallTable({ columns, rows }: { columns: string[]; rows: Array<Record<string, string>> }) {
+function SmallTable({ columns, rows, compact = false }: { columns: string[]; rows: Array<Record<string, ReactNode>>; compact?: boolean }) {
   return (
     <div style={S.tableWrap}>
-      <table style={S.table}>
+      <table style={compact ? S.compactTable : S.table}>
+        {compact && <colgroup><col style={{ width: "clamp(102px, 15vw, 180px)" }} /><col /></colgroup>}
         <thead>
           <tr>{columns.map((col) => <th key={col} style={S.th}>{col}</th>)}</tr>
         </thead>
@@ -114,6 +115,142 @@ function SmallTable({ columns, rows }: { columns: string[]; rows: Array<Record<s
         </tbody>
       </table>
     </div>
+  );
+}
+
+const ahaAls = "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support/";
+const afGuideline = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11104284/";
+const herbesserLabel = "https://www1.ndmctsgh.edu.tw/pharm/pic/medinsert/005HER06.pdf";
+const verapamilLabel = "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=d7a749d0-4ab3-4fbb-8d7b-e09d68413c41&type=display";
+
+function CordaroneGuide({ open = false }: { open?: boolean }) {
+  return (
+    <NoteCard title="Amiodarone（Cordarone）：急救劑量與 900 mg 分段輸注" open={open}>
+      <div style={S.caution}>
+        <strong>900 mg 是分段輸注總量，不是單次推注量。</strong>
+        ROSC 後若無心律不整，不常規給藥預防。先核對當下心律、血壓、急救時已給的劑量與時間，不自動追加負荷劑量或接續輸注。
+      </div>
+      <h3 style={S.guideHeading}>依心律選擇成人給法</h3>
+      <SmallTable compact columns={["情境", "劑量與處置"]} rows={[
+        {
+          情境: "無脈搏 VF / pVT",
+          劑量與處置: <>多次電擊後仍為 VF/pVT：<strong style={S.slowIvDose}>300 mg IV/IO bolus；必要時第二劑 150 mg</strong>。持續 CPR 與去顫，不用於 PEA 或 asystole。</>,
+        },
+        {
+          情境: "有脈搏、穩定單形性 VT",
+          劑量與處置: <><strong style={S.slowIvDose}>150 mg IV，分 10 分鐘輸注</strong>。VT 復發時可依需要重複。若需持續輸注，見下表。</>,
+        },
+        { 情境: "有脈搏、不穩定 VT", 劑量與處置: "單形性 VT 造成不穩定時立即同步電復律；持續多形性 VT 立即非同步高能量電擊。不等待輸注生效。" },
+        { 情境: "AF/AFL with RVR", 劑量與處置: "控速不直接套用 VT 輸注方案。重症且一般控速藥不適用時，見「其他靜脈控速藥」。預激性 AF/AFL 禁用 IV amiodarone。" },
+      ]} />
+
+      <h3 style={S.guideHeading}>900 mg 配製與 pump 流速範例</h3>
+      <p style={{ margin: "0 0 8px" }}>
+        Cordarone 150 mg/3 mL × 6 支（共 18 mL），以 D5W 配至<strong>最終總體積 500 mL（1.8 mg/mL）</strong>。
+        以下流速只適用此濃度；若醫囑只寫 900 mg，先確認總體積、起始速率與調速時間。
+      </p>
+      <SmallTable compact columns={["輸注階段", "劑量與流速（1.8 mg/mL）"]} rows={[
+        { 輸注階段: "前 6 小時", "劑量與流速（1.8 mg/mL）": <><strong style={S.slowIvDose}>1 mg/min ≈ 33.3 mL/hr</strong><br />本階段 360 mg（200 mL）。</> },
+        { 輸注階段: "接續 18 小時", "劑量與流速（1.8 mg/mL）": <><strong style={S.slowIvDose}>0.5 mg/min ≈ 16.7 mL/hr</strong><br />第 6 小時調降流速，本階段 540 mg（300 mL）。</> },
+        { 輸注階段: "兩段合計", "劑量與流速（1.8 mg/mL）": "24 小時共 900 mg，不含負荷劑量。若另給過一次 150 mg，兩者合計 1,050 mg。" },
+        { 輸注階段: "24 小時後", "劑量與流速（1.8 mg/mL）": "重評是否續用。若續用 0.5 mg/min，相當於 720 mg/24 hr；換袋時重新核對濃度。" },
+      ]} />
+      <Bullets items={[
+        "換算：mL/hr = mg/min × 60 ÷ 濃度（mg/mL）。若直接將 18 mL 加入未抽液的 500 mL 藥袋，最終濃度不同，不可直接套用表列流速。",
+        "輸注超過 2 小時使用玻璃或聚烯烴（polyolefin）容器。監測 ECG、QT、心率與血壓，注意低血壓及心搏過慢。",
+      ]} />
+      <div style={S.references}>
+        <a href="https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=0c9ee15a-5741-4aaa-8d80-c7bd2e45822e" target="_blank" rel="noreferrer">DailyMed：Amiodarone 注射劑仿單</a>
+        {" · "}<a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-CA-Circular-250620.pdf?sc_lang=en" target="_blank" rel="noreferrer">AHA 2025 心跳停止</a>
+        {" · "}<a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Tachycardia-250514.pdf" target="_blank" rel="noreferrer">AHA 2025 有脈搏心搏過速</a>
+        {" · "}<a href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines" target="_blank" rel="noreferrer">RCUK 2025 ROSC 後照護</a>
+      </div>
+    </NoteCard>
+  );
+}
+
+function CalciumBlockerGuide({ open = false }: { open?: boolean }) {
+  return (
+    <NoteCard title="有脈搏的心搏過速：Diltiazem（Herbesser）與 Verapamil" open={open}>
+      <div style={S.caution}>
+        <strong>OHCA 後先確認是否恢復自發循環（ROSC）。無脈搏時不給這兩藥。</strong>
+        若心律不整造成休克、意識改變、缺血性胸痛或急性心衰竭，優先同步電復律，不等藥效。持續多形性 VT 則立即非同步電擊。
+      </div>
+
+      <h3 style={S.guideHeading}>成人劑量與給藥方式</h3>
+      <p style={{ margin: "0 0 8px" }}><strong>Diltiazem 兩種方案擇一，不可疊加。</strong>兩者都沒有列出固定追加間隔或最多次數。無效時先重評心律、血壓與灌流，不自動再推 10 mg。</p>
+      <SmallTable compact columns={["藥物", "成人首劑與緩慢靜注時間"]} rows={[
+        {
+          藥物: <>Diltiazem<br />Herbesser 合必爽<br /><a href={herbesserLabel} target="_blank" rel="noreferrer">台灣仿單</a></>,
+          成人首劑與緩慢靜注時間: <><strong style={S.slowIvDose}>通常單次 10 mg IV，約 3 分鐘緩慢推注（slow IV push）</strong><br />用於終止 PSVT，或暫時減慢 AF/AFL with RVR 的心室速率。凍晶以至少 5 mL 生理食鹽水或葡萄糖注射液溶解。50 mg 是整瓶含量，非單次劑量；依實際濃度抽取。緊急性高血壓另採點滴輸注。</>,
+        },
+        {
+          藥物: <>Diltiazem<br /><a href={ahaAls} target="_blank" rel="noreferrer">AHA ACLS 2025 表 2</a></>,
+          成人首劑與緩慢靜注時間: <><strong style={S.slowIvDose}>0.25 mg/kg IV，分 2 分鐘給完</strong><br />用於 AF/AFL with RVR 急性控速。需持續控速時，常用輸注速率 5–10 mg/hr。此為輸注速率，不是第二次推注量。</>,
+        },
+        {
+          藥物: <>Verapamil<br /><a href={verapamilLabel} target="_blank" rel="noreferrer">美國仿單</a></>,
+          成人首劑與緩慢靜注時間: <><strong style={S.slowIvDose}>5–10 mg IV，至少 2 分鐘；高齡至少 3 分鐘</strong><br />首劑約 0.075–0.15 mg/kg。反應不足時，首劑後 30 分鐘重評血壓及心律，仍適合才再緩慢靜注 10 mg（約 0.15 mg/kg）。</>,
+        },
+      ]} />
+      <h3 style={S.guideHeading}>給藥前核對與監測</h3>
+      <SmallTable compact columns={["情境", "處置與注意事項"]} rows={[
+        { 情境: "穩定 PSVT", 處置與注意事項: "規則窄 QRS，經迷走神經刺激、adenosine 後仍持續或很快復發：確認為依賴房室結的迴路後，可擇一終止發作。" },
+        { 情境: "穩定 AF/AFL with RVR", 處置與注意事項: "心房顫動或心房撲動合併快速心室反應：無預激、LVEF >40% 且無其他禁忌時，可擇一作初始控速。目標是減慢心室速率，不一定轉回竇性心律。" },
+        { 情境: "寬 QRS 或預激", 處置與注意事項: "寬 QRS 心搏過速、疑似 VT 或預激性 AF/AFL（如 WPW）時不給。預激時阻斷房室結可能使更多訊號經旁路傳至心室，引發 VF。" },
+        { 情境: "血壓與心功能", 處置與注意事項: "低血壓、心因性休克、疑似收縮功能不全、失代償心衰竭、嚴重心肌病或急性冠心症時避免使用。排除病竇症候群及二、三度 AV block。" },
+        { 情境: "併用藥物", 處置與注意事項: "Diltiazem 與 verapamil 擇一。先核對近期 β 阻斷劑用藥，避免與 IV β 阻斷劑同時或短時間內接續使用，以免嚴重心搏過慢、傳導阻斷或心肌收縮力下降。" },
+        { 情境: "Herbesser 額外禁忌", 處置與注意事項: "台灣仿單另列：懷孕或可能懷孕、併用 ivabradine、asunaprevir 或 lomitapide。" },
+        { 情境: "推注與監測", 處置與注意事項: "不可像 adenosine 快推。備妥急救設備，給藥中及給藥後持續監測 ECG、心率與血壓。出現低血壓、明顯心搏過慢或新發傳導阻斷時，停藥並立即評估處置。" },
+      ]} />
+      <div style={S.references}>
+        <a href={ahaAls} target="_blank" rel="noreferrer">AHA 2025 成人 ALS：窄 QRS 與 AF/AFL with RVR（表 2）</a>
+        {" · "}<a href={afGuideline} target="_blank" rel="noreferrer">ACC/AHA 2023 AF 指引：急性控速與預激</a>
+      </div>
+    </NoteCard>
+  );
+}
+
+function AfRateNotes() {
+  return (
+    <NoteCard title="AF/AFL with RVR：控速與轉復心律有什麼不同？" open>
+      <div style={S.notice}>
+        <strong>AF/AFL 說的是心房怎麼跳，RVR 說的是心室跳得多快。</strong><br />
+        AF/AFL with RVR 指心房顫動或心房撲動，合併快速心室反應。只寫 AF 或 AFL，還不知道心室速率。
+      </div>
+      <SmallTable compact columns={["縮寫", "心電圖怎麼看"]} rows={[
+        { 縮寫: <>AF<br />心房顫動</>, 心電圖怎麼看: <><strong>Atrial fibrillation</strong><br />心房電氣活動紊亂，看不到一致的 P 波，R-R 間距通常完全不規則。</> },
+        { 縮寫: <>AFL<br />心房撲動</>, 心電圖怎麼看: <><strong>Atrial flutter</strong><br />心房快速而規律地去極化，典型可見鋸齒狀撲動波。房室傳導比例固定時，心室節律也可以很規則。</> },
+        { 縮寫: <>RVR<br />快速心室反應</>, 心電圖怎麼看: <><strong>Rapid ventricular response</strong><br />看每分鐘的 QRS 數，不是心房波數。成人靜息時常以超過 100 次／分描述，並非一超過就要給藥。</> },
+      ]} />
+      <h3 style={S.guideHeading}>為什麼有 AF 或 AFL，不一定有 RVR？</h3>
+      房室結（AV node）只讓部分心房訊號傳到心室。以 AFL 心房每分鐘發出 300 次訊號為例：
+      <Bullets items={[
+        "2:1 傳導：每 2 次傳下去 1 次，心室每分鐘跳 150 次，屬於 AFL with RVR。",
+        "4:1 傳導：每 4 次傳下去 1 次，心室每分鐘跳 75 次，仍是 AFL，但沒有 RVR。",
+      ]} />
+      <h3 style={S.guideHeading}>同樣從 AF 150 次／分降到 85 次／分，差在哪裡？</h3>
+      <SmallTable compact columns={["治療目標", "處置與心電圖舉例"]} rows={[
+        {
+          治療目標: <>Rate control<br />控制心室速率</>,
+          處置與心電圖舉例: <><strong style={S.slowIvDose}>AF 150 → AF 85</strong><br />適合使用 diltiazem（Herbesser）時，藥物可減慢房室結傳導。心室慢下來，但 ECG 仍是 AF，代表控速有效，沒有轉回竇性心律。</>,
+        },
+        {
+          治療目標: <>Rhythm control<br />恢復或維持竇性心律</>,
+          處置與心電圖舉例: <><strong style={S.slowIvDose}>AF 150 → 竇性心律 85</strong><br />例如同步電復律後，ECG 確認恢復竇性心律。也可依病況選擇抗心律不整藥物，或評估導管消融以減少復發。</>,
+        },
+      ]} />
+      <p>兩種策略可以先後使用。評估是否已轉復要看 ECG，不能只看心率。即使恢復竇性心律，仍要評估中風風險與抗凝血需求。</p>
+      <div style={S.caution}>
+        <strong>有脈搏，但 AF/AFL with RVR 造成血流動力學不穩定：</strong>立即同步電復律，不等控速藥生效。懷疑預激性 AF/AFL 時，禁用房室結阻斷劑（包括 diltiazem）及 IV amiodarone。
+      </div>
+      <div style={S.references}>
+        <a href={ahaAls} target="_blank" rel="noreferrer">AHA 2025 成人 ALS §18</a>
+        {" · "}<a href={afGuideline} target="_blank" rel="noreferrer">ACC/AHA 2023 AF 指引 §7–8</a>
+        {" · "}<a href="https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrial-flutter" target="_blank" rel="noreferrer">MSD：AFL 與房室傳導</a>
+        {" · "}<a href="https://my.clevelandclinic.org/health/diseases/24578-atrial-fibrillation-with-rvr" target="_blank" rel="noreferrer">Cleveland Clinic：AF with RVR</a>
+      </div>
+    </NoteCard>
   );
 }
 
@@ -222,7 +359,7 @@ function buildFlow({
           tone: "warning",
           body: "多次 shock 後仍 VF/pVT，可給 amiodarone 或 lidocaine；同時積極找 Hs & Ts。",
           bullets: [
-            "Amiodarone：300 mg IV/IO bolus，必要時第二劑 150 mg。",
+            "Amiodarone（Cordarone）：300 mg IV/IO bolus，必要時第二劑 150 mg。",
             "Lidocaine：1-1.5 mg/kg IV/IO，之後 0.5-0.75 mg/kg，可重複至 max 3 mg/kg。",
             "Torsades / hypomagnesemia：MgSO4 1-2 g IV/IO。",
           ],
@@ -283,15 +420,14 @@ function buildFlow({
       return [
         ...base,
         {
-          title: "不穩定：同步電復律",
-          badge: "Synchronized cardioversion",
+          title: "心律不整造成不穩定：立即電復律",
+          badge: "持續多形性 VT 改用非同步電擊",
           tone: "danger",
           body: "若 tachycardia 造成 hypotension、shock、altered mental status、ischemic chest discomfort、acute HF，優先 synchronized cardioversion。",
           bullets: [
             "可清醒且時間允許時先鎮靜，但不要因鎮靜延誤電復律。",
-            "Narrow regular：50-100 J biphasic 起。",
-            "Narrow irregular：120-200 J biphasic 起。",
-            "Wide regular：100 J 起；wide irregular 或 polymorphic VT 要 defibrillation，不要 sync。",
+            "AF/AFL with RVR（含預激性 AF）：同步 200 J；其他窄 QRS 心搏過速或單形性 VT：同步 100 J。每次電擊前確認同步標記。",
+            "持續多形性 VT：立即高能量非同步電擊。若病況危急且無法及時同步，不延誤電擊。",
           ],
         },
       ];
@@ -303,10 +439,11 @@ function buildFlow({
         {
           title: "穩定 narrow regular tachycardia",
           tone: "ok",
-          body: "常見是 SVT。先 vagal maneuvers；若無效可給 adenosine。",
+          body: "先排除代償性竇性心搏過速，處理缺氧、低血容量等原因。疑似 PSVT 時先做迷走神經刺激，無效再給 adenosine。",
           bullets: [
-            "Adenosine 6 mg rapid IV push + flush；無效可 12 mg，再 12 mg。",
-            "若變成 AF/flutter 或診斷不清，重新判讀 ECG，不要無限重複 adenosine。",
+            "Adenosine 6 mg rapid IV push，立即以 NS 沖管；必要時第二劑 12 mg。",
+            "PSVT 持續或很快復發：重新判讀 ECG；確認適用後可選 diltiazem（Herbesser）或 verapamil 緩慢靜注。藥物無效或不適用時考慮同步電復律。",
+            "若短暫減速後看見撲動波，重新評估 AFL，不要反覆快推 adenosine。",
           ],
         },
       ];
@@ -318,10 +455,10 @@ function buildFlow({
         {
           title: "穩定 narrow irregular tachycardia",
           tone: "neutral",
-          body: "常見是 AF/flutter with variable conduction。處置要看症狀、血壓、HF、pre-excitation、發作時間與抗凝血狀態。",
+          body: "常見於 AF 或房室傳導比例不固定的 AFL。若心室速率也過快，稱為 AF/AFL with RVR。先評估症狀、血壓、心衰竭、預激、發作時間與抗凝血狀態。",
           bullets: [
-            "若無 pre-excitation，可考慮 beta-blocker 或 diltiazem/verapamil 作 rate control；HFrEF/低血壓需小心。",
-            "若疑似 WPW/pre-excited AF，避免 AV nodal blocker，請早期找心臟科。",
+            "穩定 AF/AFL with RVR、無預激：可選 β 阻斷劑，或在 LVEF >40% 且無禁忌時選 diltiazem（Herbesser）或 verapamil。低血壓或急性失代償心衰竭時避免這些靜脈控速藥。",
+            "懷疑預激性 AF/AFL：禁用房室結阻斷劑及 IV amiodarone，立即會診心臟科。",
             "不穩定仍回到 synchronized cardioversion。",
           ],
         },
@@ -334,10 +471,10 @@ function buildFlow({
         {
           title: "穩定 wide regular tachycardia",
           tone: "warning",
-          body: "先當 VT 處理比較安全。若 regular monomorphic 且診斷可能是 SVT with aberrancy，可考慮 adenosine；否則請準備 antiarrhythmic 或 cardioversion。",
+          body: "先當 VT 處理，不給 diltiazem 或 verapamil。僅穩定、規則且單形，懷疑 SVT 併差異傳導時可考慮 adenosine。以下抗心律不整藥擇一，備妥電復律。",
           bullets: [
             "Procainamide 20-50 mg/min until suppressed、hypotension、QRS 增寬 >50% 或 max 17 mg/kg；避免 prolonged QT 或 HF。",
-            "Amiodarone 150 mg over 10 min，可重複；之後 1 mg/min x 6 hr。",
+            "Amiodarone（Cordarone）150 mg IV over 10 min；VT 復發時可依需要重複。若需持續輸注：1 mg/min × 6 hr，再 0.5 mg/min × 18 hr。",
             "Sotalol 100 mg over 5 min；避免 prolonged QT。",
           ],
         },
@@ -349,10 +486,10 @@ function buildFlow({
       {
         title: "穩定 wide irregular tachycardia",
         tone: "danger",
-        body: "可能是 polymorphic VT、torsades、AF with aberrancy 或 pre-excited AF。不要隨便給 AV nodal blocker。",
+        body: "立即辨別多形性 VT 與 AF 併差異傳導或預激。未排除預激性 AF 前，不給 adenosine、diltiazem、verapamil、β 阻斷劑、digoxin 或 IV amiodarone。",
         bullets: [
-          "若 polymorphic VT/torsades：MgSO4 1-2 g IV，修正 K/Mg，處理 QT prolongation。",
-          "若變不穩定，立即 defibrillation。",
+          "持續多形性 VT：立即高能量非同步電擊。反覆尖端扭轉型 VT 合併 QT 延長時可加 MgSO4，矯正 K/Mg；不要等給藥才電擊。",
+          "若為 AF 造成血流動力學不穩定，立即同步電復律。",
           "早期找心臟科/急重症支援。",
         ],
       },
@@ -420,6 +557,8 @@ function buildFlow({
         "SpO2 目標常抓 92-98%。",
         "有 advanced airway 時，避免過度換氣；常以 ETCO2/ABG 調整。",
         "Treat hypotension：fluid/vasopressor/inotrope，維持 organ perfusion。",
+        "ROSC 後心跳快，先確認灌流、缺氧與心律。代償性竇性心搏過速應處理原因；Herbesser 不是心跳停止或 ROSC 後的常規用藥。",
+        "若無心律不整，不常規使用 Cordarone 預防。若再發心律不整，先核對脈搏、心律及急救期間已給的劑量。",
       ],
     },
     {
@@ -446,7 +585,7 @@ function buildFlow({
 
 const arrestDrugs: DrugRow[] = [
   { drug: "Epinephrine", use: "Cardiac arrest", dose: "1 mg IV/IO q3-5 min", notes: "VF/pVT 在初始 shock/CPR 後仍未 ROSC 時給；PEA/asystole 盡早給。不要中斷 CPR。" },
-  { drug: "Amiodarone", use: "Refractory VF/pVT", dose: "300 mg IV/IO bolus；可再 150 mg", notes: "用於多次 shock 後仍 VF/pVT。ROSC 後若需 infusion，常用 1 mg/min x 6 hr，再 0.5 mg/min。" },
+  { drug: "Amiodarone（Cordarone）", use: "Refractory VF/pVT", dose: "300 mg IV/IO bolus；必要時第二劑 150 mg", notes: "用於多次電擊後仍 VF/pVT。ROSC 後無心律不整時不常規接續輸注。" },
   { drug: "Lidocaine", use: "Amiodarone 替代", dose: "1-1.5 mg/kg IV/IO；再 0.5-0.75 mg/kg，max 3 mg/kg", notes: "可作 VF/pVT 替代 antiarrhythmic；肝功能差、老年、低心輸出需小心累積。" },
   { drug: "MgSO4", use: "Torsades / hypomagnesemia", dose: "1-2 g IV/IO", notes: "Cardiac arrest 可 bolus；有 pulse 的 torsades 通常較慢給並監測 BP。" },
   { drug: "NaHCO3", use: "特定原因", dose: "50 mEq IV 可考慮", notes: "不 routine。高血鉀、TCA/Na-channel blocker overdose、嚴重代謝性酸中毒等特定情境才想。" },
@@ -456,9 +595,9 @@ const bradyTachyDrugs: DrugRow[] = [
   { drug: "Atropine", use: "Symptomatic bradycardia", dose: "1 mg IV q3-5 min；max 3 mg", notes: "High-grade AV block 常效果差，不要延誤 pacing。小於 0.5 mg 的舊式低劑量不建議。" },
   { drug: "Epinephrine infusion", use: "Bradycardia / shock support", dose: "2-10 mcg/min", notes: "作為 atropine 無效或等待 pacing/TVP 時的 bridge；監測 HR、BP、arrhythmia。" },
   { drug: "Dopamine infusion", use: "Bradycardia / shock support", dose: "5-20 mcg/kg/min", notes: "可替代 epinephrine infusion；tachyarrhythmia 風險需注意。" },
-  { drug: "Adenosine", use: "Stable narrow regular SVT", dose: "6 mg rapid IV push + flush；無效 12 mg，再 12 mg", notes: "需近端 IV、快速 flush。避免用於 irregular wide complex tachycardia 或疑似 pre-excited AF。" },
+  { drug: "Adenosine", use: "Stable narrow regular SVT", dose: "6 mg rapid IV push + NS flush；必要時第二劑 12 mg", notes: "需近端 IV、快速 flush。避免用於 irregular wide complex tachycardia 或疑似 pre-excited AF。" },
   { drug: "Procainamide", use: "Stable regular wide-complex tachycardia", dose: "20-50 mg/min；max 17 mg/kg，之後 1-4 mg/min", notes: "若 hypotension、QRS 增寬 >50%、arrhythmia suppressed 即停。避免 prolonged QT 或 HF。" },
-  { drug: "Amiodarone", use: "Stable wide-complex tachycardia", dose: "150 mg IV over 10 min；可重複，之後 1 mg/min x 6 hr", notes: "常用於 monomorphic VT；注意低血壓、QT、肝功能與交互作用。" },
+  { drug: "Amiodarone（Cordarone）", use: "有脈搏、穩定單形性 VT", dose: "150 mg IV over 10 min；VT 復發時可依需要重複", notes: "若需持續輸注，見下方 900 mg 分段輸注表。注意低血壓、QT、肝功能與交互作用。" },
   { drug: "Sotalol", use: "Stable regular wide-complex tachycardia", dose: "100 mg or 1.5 mg/kg IV over 5 min", notes: "避免 prolonged QT、低 K/Mg、腎功能差或 torsades 風險高者。" },
 ];
 
@@ -738,18 +877,18 @@ const ecgCards: EcgCard[] = [
     action: "持續性 TdP/多形性 VT：立即 unsynchronized shock（defib，無法可靠同步）。反覆 TdP 且 long QT：MgSO₄ + 矯正 K/Mg + 停用延長 QT 藥物。",
   },
   {
-    title: "Atrial fibrillation",
+    title: "Atrial fibrillation（AF，心房顫動）",
     path: gAF(),
     visual: "Irregularly irregular；無一致、可辨識的 P wave；R-R interval irregularly irregular。",
     rhythm: "Narrow irregular rhythm without consistent P waves.",
-    action: "不穩定（tachyarrhythmia 造成 hemodynamic instability）→ synchronized cardioversion；穩定則依情境評估 rate/rhythm control 與 thromboembolic risk。",
+    action: "先看心室速率是否過快（AF with RVR）。若快速心律造成血流動力學不穩定，立即同步電復律；穩定時評估控速、恢復竇性心律與血栓栓塞風險。",
   },
   {
     title: "WPW pattern",
     path: gWPW(),
     visual: "短 PR（<3 小格）+ delta wave（QRS 起始 slurred upstroke）+ 寬 QRS。",
     rhythm: "Pre-excitation pattern; accessory pathway bypasses AV node.",
-    action: "Pre-excited AF：避免 AV nodal blockers（adenosine、β-blocker、diltiazem/verapamil、digoxin）；不穩定 → synchronized cardioversion，並早期找心臟科。",
+    action: "Pre-excited AF：禁用 AV nodal blockers（adenosine、β-blocker、diltiazem/verapamil、digoxin）及 IV amiodarone；不穩定 → synchronized cardioversion，並早期找心臟科。",
   },
   {
     title: "1st-degree AV block",
@@ -892,6 +1031,8 @@ export default function ACLSTool() {
             ))}
             <div style={S.endCard}>流程終點：ROSC、轉換 rhythm pathway、或交由 code leader 依現場狀況調整。</div>
           </div>
+          {scenario === "tachy" && tachyStatus === "stable" && qrsWidth === "narrow" && <CalciumBlockerGuide />}
+          {(scenario === "rosc" || (scenario === "tachy" && tachyStatus === "stable" && qrsWidth === "wide" && regularity === "regular")) && <CordaroneGuide />}
         </section>
       )}
 
@@ -910,23 +1051,42 @@ export default function ACLSTool() {
               rows={bradyTachyDrugs.map((row) => ({ 藥物: row.drug, 用途: row.use, 成人劑量: row.dose, 備註: row.notes }))}
             />
           </NoteCard>
+          <CordaroneGuide open />
+          <CalciumBlockerGuide open />
+          <NoteCard title="AF/AFL with RVR：其他靜脈控速藥">
+            <div style={S.caution}>以下限有脈搏、無預激的成人。若心律不整造成不穩定，先同步電復律。避免 IV β 阻斷劑與 IV diltiazem 或 verapamil 在數小時內接續使用。</div>
+            <p>β 阻斷劑也可作為初始控速選項。低血壓、急性失代償心衰竭、嚴重支氣管痙攣或高度 AV block 時避免使用。</p>
+            <SmallTable columns={["藥物", "成人起始劑量", "後續與注意事項"]} rows={[
+              { 藥物: "Metoprolol tartrate", 成人起始劑量: "2.5–5 mg IV，分 2 分鐘給完", 後續與注意事項: "每劑後重評血壓、心率與傳導，最多共 3 劑。" },
+              { 藥物: "Esmolol", 成人起始劑量: "可先給 500 mcg/kg IV，分 1 分鐘輸注", 後續與注意事項: "接 50 mcg/kg/min，至少每隔 4 分鐘才調速。此處採美國仿單的心搏過速上限 200 mcg/kg/min。" },
+              { 藥物: "Propranolol", 成人起始劑量: "1 mg IV，分 1 分鐘給完", 後續與注意事項: "重評後必要時再給，最多共 3 劑。非選擇性 β 阻斷劑，氣喘患者避免。" },
+              { 藥物: "Digoxin", 成人起始劑量: "0.25 mg IV，至少 5 分鐘，起效較慢", 後續與注意事項: "其他控速藥不適用或效果不足時評估。AHA 表列 24 小時累計上限 1.5 mg，非目標量；先查既有用量、腎功能、K/Mg 與交互作用。" },
+              { 藥物: "Amiodarone", 成人起始劑量: "300 mg IV，分 1 小時輸注，不可快推", 後續與注意事項: "重症且一般控速藥不適用時可考慮。AHA 範例接 10–50 mg/hr，持續 24 小時。可能轉復心律，先評估血栓風險；不同於無脈搏 VF/pVT 給法。" },
+            ]} />
+            <div style={S.references}>
+              <a href={ahaAls} target="_blank" rel="noreferrer">AHA 2025 成人 ALS 表 2</a>
+              {" · "}<a href={afGuideline} target="_blank" rel="noreferrer">ACC/AHA 2023 AF 指引</a>
+              {" · "}<a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01ad7942-99c3-40ee-9cfb-272fb6c44e2b" target="_blank" rel="noreferrer">Esmolol 仿單</a>
+              {" · "}<a href="https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=98d2ad5b-9ffa-4456-9a01-567636c3a4d2" target="_blank" rel="noreferrer">Digoxin 仿單</a>
+            </div>
+          </NoteCard>
           <NoteCard title="電擊能量怎麼記？">
             <SmallTable
               columns={["情境", "方式", "常用起始能量"]}
               rows={[
                 { 情境: "VF / pulseless VT", 方式: "Defibrillation", 常用起始能量: "Biphasic 依機器建議；未知常用 200 J，後續 escalate" },
-                { 情境: "Unstable narrow regular tachycardia", 方式: "Synchronized cardioversion", 常用起始能量: "50-100 J biphasic" },
-                { 情境: "Unstable narrow irregular tachycardia", 方式: "Synchronized cardioversion", 常用起始能量: "120-200 J biphasic" },
-                { 情境: "Unstable wide regular tachycardia", 方式: "Synchronized cardioversion", 常用起始能量: "100 J biphasic" },
-                { 情境: "Wide irregular / polymorphic VT", 方式: "Defibrillation", 常用起始能量: "不要 sync；依 VF/pVT shock dose" },
+                { 情境: "有脈搏，AF/AFL with RVR 造成不穩定", 方式: "Synchronized cardioversion", 常用起始能量: "200 J biphasic" },
+                { 情境: "有脈搏、不穩定的其他窄 QRS 心搏過速或單形性 VT", 方式: "Synchronized cardioversion", 常用起始能量: "100 J biphasic" },
+                { 情境: "持續多形性 VT", 方式: "Defibrillation", 常用起始能量: "立即非同步高能量電擊（機器最大能量）" },
               ]}
             />
+            <div style={S.references}><a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Electrical-Cardioversion-250514.pdf?sc_lang=en" target="_blank" rel="noreferrer">AHA 2025 電復律流程</a></div>
           </NoteCard>
           <NoteCard title="輸注與禁忌提醒">
             <Bullets items={[
               "Adenosine：一定要 rapid push + flush；會短暫 AV block，先告知病人胸悶/瀕死感可能很短暫。避免用在 irregular wide complex tachycardia。",
               "Procainamide：避免 prolonged QT、HF、hypotension；輸注中若 QRS 增寬 >50% 要停。",
-              "Diltiazem/verapamil：AF with RVR 常見，但 HFrEF、低血壓、pre-excited AF 要小心或避免。",
+              "Diltiazem/verapamil：緩慢靜注。寬 QRS 心搏過速、預激性 AF/AFL、低血壓或疑似收縮功能不全時不給。",
               "Beta-blocker：低血壓、shock、急性失代償 HF、嚴重 bronchospasm、high-grade AV block 需小心。",
               "NaHCO3：不是 cardiac arrest routine drug；高 K、TCA/Na-channel blocker overdose、嚴重酸中毒才比較有角色。",
             ]} />
@@ -956,9 +1116,9 @@ export default function ACLSTool() {
             <Bullets items={[
               "這裡的圖是教學示意，不是診斷級 ECG。真正判讀要看 12-lead、clinical context、pulse 與 hemodynamics。",
               "先問：有 pulse 嗎？沒有 pulse 時，ECG 只需要分 shockable vs non-shockable。",
-              "有 pulse 的 tachycardia：先看 unstable 嗎？不穩定就 synchronized cardioversion。",
+              "有脈搏且心律不整造成不穩定：同步電復律；持續多形性 VT 則立即非同步電擊。",
               "穩定 tachycardia：看 QRS narrow/wide，再看 regular/irregular。",
-              "Narrow irregular 常見 AF/flutter；若有 WPW/pre-excitation，AV nodal blocker 可能危險。",
+              "窄 QRS 且不規則：常見於 AF 或傳導比例不固定的 AFL。心室速率過快才稱 AF/AFL with RVR；若有預激，禁用房室結阻斷劑。",
               "Wide irregular 或 polymorphic rhythm 不要亂給 adenosine 或 AV nodal blocker。",
               "AV block 要分：一度通常只是 PR 長；Mobitz I 是 PR 越來越長後掉 beat；Mobitz II 是 PR 固定但突然掉 QRS；三度是 P 與 QRS 分離。",
               "Bradycardia：不是 HR 慢就一定要 atropine，要看 hypotension、AMS、shock、ischemia、acute HF 是否和 brady 相關；Mobitz II/high-grade/complete AV block 要早點準備 pacing。",
@@ -978,6 +1138,7 @@ export default function ACLSTool() {
               "Post-ROSC：不要只開心 ROSC，要立刻處理氧合、通氣、血壓、ECG/cath lab、腦保護與 arrest 原因。",
             ]} />
           </NoteCard>
+          <AfRateNotes />
           <NoteCard title="Hs & Ts 可逆原因" open>
             <SmallTable
               columns={["原因", "線索", "處置方向"]}
@@ -1045,7 +1206,12 @@ const S: Record<string, CSSProperties> = {
   noteCard: { border: "1px solid #E2E8F0", borderRadius: 10, padding: "10px 12px", marginBottom: 10, background: "#FFFFFF" },
   noteSummary: { cursor: "pointer", fontSize: 15, fontWeight: 900, color: "#0F172A" },
   noteBody: { color: "#334155", fontSize: 14, lineHeight: 1.75, marginTop: 10 },
-  tableWrap: { overflowX: "auto", border: "1px solid #E2E8F0", borderRadius: 10 },
+  caution: { color: "#92400E", background: "#FFFBEB", borderLeft: "3px solid #F59E0B", padding: "8px 12px" },
+  guideHeading: { margin: "14px 0 6px", color: "#334155", fontSize: 14 },
+  compactTable: { width: "100%", borderCollapse: "collapse", tableLayout: "fixed", overflowWrap: "anywhere" },
+  slowIvDose: { color: "#0F766E", fontWeight: 800 },
+  references: { fontSize: 13, marginTop: 10 },
+  tableWrap: { overflowX: "auto", border: "1px solid #E2E8F0", borderRadius: 10, WebkitTextSizeAdjust: "100%", textSizeAdjust: "100%" },
   table: { width: "100%", borderCollapse: "collapse", minWidth: 820 },
   th: { textAlign: "left", background: "#F8FAFC", color: "#475569", padding: "10px 12px", borderBottom: "1px solid #E2E8F0", fontSize: 13 },
   td: { verticalAlign: "top", padding: "11px 12px", borderBottom: "1px solid #E2E8F0", color: "#334155", fontSize: 13, lineHeight: 1.6 },

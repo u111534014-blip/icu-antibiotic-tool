@@ -244,6 +244,35 @@ function differenceText(today: number, baseline: string, unit: string) {
 type PnForm = typeof pnDefaults;
 type Targets = { bmi: number; basis: number };
 
+function NutritionExamples() {
+  return <>
+    <NoteCard title="第一天怎麼決定起始量？">
+      <p style={S.body}>以初次接受營養支持、灌流穩定、無實測消耗的一般重症成人為例。若有再餵食高風險、肥胖、明顯水腫、腎病或透析，需個別評估。</p>
+      <p style={S.body}><strong>ESPEN 速查表：</strong>起始總熱量 5–10 kcal/kg/day、蛋白 0.2–0.6 g/kg/day。以下三列只是試算範例，並非指引分級。熱量和蛋白分開評估，不必固定配對。</p>
+      <Table columns={["情境舉例", "熱量試算（kcal/kg/day）", "蛋白試算（g/kg/day）"]} rows={[
+        ["復甦完成、灌流已穩定，尚不清楚營養耐受性", "5", "0.2–0.3"],
+        ["病況穩定，仍在觀察代謝耐受性", "7–8", "0.3–0.4"],
+        ["灌流、代謝穩定且耐受良好", "10", "0.5–0.6"],
+      ]} />
+      <p style={S.body}>「第一天」指開始營養支持，不是第一次開 PN。若已經進食或灌食，應先算全天總攝取量，不能把這些數字當成額外的 PN 劑量。</p>
+    <p style={S.body}><a href="https://www.espen.org/images/files/ESPEN-Fact-Sheets/ESPEN-Fact-Sheet-Nutrition-in-ICU.pdf" target="_blank" rel="noreferrer">ESPEN ICU 速查表：起始熱量與蛋白</a></p>
+    </NoteCard>
+    <NoteCard title="第二天要加多少？（60 kg 算例）">
+      <p style={S.body}>即使病況穩定，ESPEN 也沒有指定第二天一律增加的量。先看昨天實際攝取及耐受，再把今天考慮的配方和昨天比較。起始範圍不是第二天的上限。</p>
+      <Table columns={["項目", "第一天實際", "第二天試算", "差額"]} rows={[
+        ["熱量係數（kcal/kg/day）", "8", "10", "+2"],
+        ["總熱量（kcal/day）", "60 × 8 = 480", "60 × 10 = 600", "+120"],
+        ["蛋白係數（g/kg/day）", "0.4", "0.5", "+0.1"],
+        ["總蛋白（g/day）", "60 × 0.4 = 24", "60 × 0.5 = 30", "+6"],
+      ]} />
+      <p style={S.body}><strong>多出的 120 kcal 和 6 g 蛋白是兩天的差額，不是每天固定加量。</strong>總熱量已含蛋白熱量，不要重複加計。</p>
+      <p style={S.body}><strong>先算昨天實際收到多少。</strong>加總口服、EN、PN、Propofol 與其他靜脈葡萄糖。昨天總熱量 ÷ 全天需求 × 100% 是已達比例，不能只看原醫囑。</p>
+      <p style={S.body}><strong>可以考慮逐步增加：</strong>灌流穩定或改善，血糖、三酸甘油酯、磷、鉀、鎂和液體平衡可接受，且目前餵食耐受。蛋白另看實際攝取、尿素趨勢、腎功能與透析。沒有每天固定加幾成或幾克的通則。</p>
+      <p style={S.body}><strong>先別往上加：</strong>若昨天因檢查中斷，先確認恢復後的供應量，不用加速補回。若升壓劑需求上升、灌流變差、電解質明顯下降或血糖難控制，先重評病因及是否需減量或暫停。</p>
+    </NoteCard>
+  </>;
+}
+
 function GoalGuide({ settings, update, kg, phase, today, highRisk }: {
   settings: typeof targetDefaults; update: (next: typeof targetDefaults) => void;
   kg: number; phase: Phase; today: ReturnType<typeof pnTargets>; highRisk: boolean;
@@ -295,13 +324,6 @@ function GoalGuide({ settings, update, kg, phase, today, highRisk }: {
     </p>}
     <p style={S.body}><strong>蛋白：另外選係數，不乘熱量百分比。</strong>依病況、腎臟替代治療和耐受調整。代謝車不會量出蛋白需求。</p>
     </>}
-    <NoteCard title="第二天要加多少？">
-      <p style={S.body}>即使病況穩定，ESPEN 也沒有指定第二天一律增加的量。先看昨天實際攝取及耐受，再把今天考慮的配方和昨天比較。起始範圍不是第二天的上限。</p>
-      <p style={S.body}>算例（非建議增量）：60 kg，昨天 480 kcal、蛋白 24 g，若今天試算 600 kcal、蛋白 30 g，差額為 +120 kcal、+6 g，即每公斤多 2 kcal 和 0.1 g 蛋白。</p>
-      <p style={S.body}><strong>先算昨天實際收到多少。</strong>加總口服、EN、PN、Propofol 與其他靜脈葡萄糖。昨天總熱量 ÷ 全天需求 × 100% 是已達比例，不能只看原醫囑。</p>
-      <p style={S.body}><strong>可以考慮逐步增加：</strong>灌流穩定或改善，血糖、三酸甘油酯、磷、鉀、鎂和液體平衡可接受，且目前餵食耐受。蛋白另看實際攝取、尿素趨勢、腎功能與透析。沒有每天固定加幾成或幾克的通則。</p>
-      <p style={S.body}><strong>先別往上加：</strong>若昨天因檢查中斷，先確認恢復後的供應量，不用加速補回。若升壓劑需求上升、灌流變差、電解質明顯下降或血糖難控制，先重評病因及是否需減量或暫停。</p>
-    </NoteCard>
     <Field label="腎臟與透析情境">
       <select style={S.input} value={renal} onChange={e => update({ ...settings, renal: e.target.value, proteinPerKg: "", startProteinPerKg: "" })}>
         <option value="general">一般重症成人</option>
@@ -329,7 +351,6 @@ function GoalGuide({ settings, update, kg, phase, today, highRisk }: {
         熱量：{starting ? `${round(kg, 1)} kg × ${settings.startKcalPerKg}` : `${round(today.demand, 1)} × ${settings.percent}%`} ≈ <strong>{today.goalKcal} kcal/day</strong><br />
         蛋白：{round(today.proteinKg, 1)} kg × {starting ? settings.startProteinPerKg : settings.proteinPerKg} ≈ <strong>{today.goalProtein} g/day</strong>
       </div>}
-    <p style={S.body}><a href="https://www.espen.org/images/files/ESPEN-Fact-Sheets/ESPEN-Fact-Sheet-Nutrition-in-ICU.pdf" target="_blank" rel="noreferrer">ESPEN ICU 速查表：起始熱量與蛋白</a></p>
     <p style={S.body}><a href="https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_and_partially_revised_guideline_Clinical_nutrition_in_the_intensive_care_unit.pdf#page=9" target="_blank" rel="noreferrer">ESPEN ICU 2023，第 20–25 項</a> · <a href="https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_guideline_on_clinical_nutrition_in_hospitalized_patients_with_acute_or_chronic_kidney_disease-text.pdf#page=10" target="_blank" rel="noreferrer">ESPEN 腎病營養 2024</a></p>
   </>;
 }
@@ -359,6 +380,7 @@ function PnReview({ planning, form, setForm, targets, basis, propofolMl, valid, 
   );
   const goalFields = <>
         <p style={S.body}>先分清楚是剛開始供應營養，還是已經在餵、要調整今天的量。可用腸道時優先 EN，開始營養不代表要立即開 TPN。</p>
+        <NutritionExamples />
         <Field label="熱量依據">
           <select style={S.input} value={goals.source} onChange={e => setGoals({ ...goals, source: e.target.value, percent: "" })}>
             <option value="weight">無代謝車：用體重估算</option>

@@ -1,0 +1,35 @@
+.hf-trajectory th:first-child {
+  width: 23%;
+}
+
+.hf-trajectory td > strong {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .hf-trajectory,
+  .hf-trajectory tbody,
+  .hf-trajectory tr,
+  .hf-trajectory tbody th,
+  .hf-trajectory td {
+    display: block;
+  }
+
+  .hf-trajectory thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .hf-trajectory tbody th:first-child {
+    width: auto;
+    background: #f1f5f9;
+  }
+
+  .hf-trajectory td > strong {
+    display: block;
+    color: #0f766e;
+  }
+}

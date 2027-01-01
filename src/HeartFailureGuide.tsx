@@ -1,7 +1,14 @@
 import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import "./HeartFailureGuide.css";
 
 const ACCENT = "#0D9488";
+const hfSources = {
+  consensus: "https://www.jacc.org/doi/10.1016/j.jacc.2026.05.036",
+  summary: "https://professional.heart.org/en/science-news/expert-consensus-document-second-universal-definition-of-heart-failure-2026/top-things-to-know",
+  esc: "https://academic.oup.com/eurheartj/article/47/38/5346/8766302",
+  acc: "https://www.acc.org/Latest-in-Cardiology/ten-points-to-remember/2022/03/29/19/53/2022-AHA-ACC-HFSA-Heart-Failure-Guideline-gl-hf",
+};
 
 type Tab = "compare" | "hfrEF" | "decomp" | "notes";
 
@@ -37,8 +44,8 @@ const compareRows = [
     take: "ESC 2026 對住院期啟動更明確。注意 eGFR、DKA 風險、禁食/休克/重症感染時機。",
   },
   {
-    topic: "急性心衰用語",
-    esc: "ESC 2026 用 decompensated HF 取代 acute HF，強調 congestion、diuretic response、院內啟動治療與出院銜接。",
+    topic: "心衰竭失代償",
+    esc: "ESC 2026 使用 decompensated HF（DHF）。症狀可以突然出現或逐漸加重，嚴重到需緊急評估並開始或加強治療。",
     aha: "AHA 2022 仍常用 hospitalized/decompensated HF 的處理框架。",
     take: "對值班最重要：先判斷 congestion vs hypoperfusion，利尿、血管擴張劑、升壓/強心、氧合支持的方向完全不同。",
   },
@@ -263,10 +270,10 @@ function Pill({ children }: { children: ReactNode }) {
   return <span style={S.pill}>{children}</span>;
 }
 
-function SmallTable({ columns, rows }: { columns: string[]; rows: Array<Record<string, string>> }) {
+function SmallTable({ columns, rows, responsive = false }: { columns: string[]; rows: Array<Record<string, string>>; responsive?: boolean }) {
   return (
     <div style={S.tableWrap}>
-      <table style={S.table}>
+      <table className={responsive ? "hf-trajectory" : undefined} style={responsive ? { ...S.table, minWidth: 0 } : S.table}>
         <thead>
           <tr>{columns.map((col) => <th key={col} style={S.th}>{col}</th>)}</tr>
         </thead>
@@ -274,7 +281,11 @@ function SmallTable({ columns, rows }: { columns: string[]; rows: Array<Record<s
           {rows.map((row, index) => (
             <tr key={index}>
               {columns.map((col, colIndex) => (
-                <td key={col} style={colIndex === 0 ? S.tdStrong : S.td}>{row[col]}</td>
+                responsive && colIndex === 0
+                  ? <th key={col} scope="row" style={{ ...S.tdStrong, textAlign: "left" }}>{row[col]}</th>
+                  : <td key={col} style={colIndex === 0 ? S.tdStrong : S.td}>
+                    {responsive && <strong aria-hidden="true">{col}：</strong>}{row[col]}
+                  </td>
               ))}
             </tr>
           ))}
@@ -282,6 +293,35 @@ function SmallTable({ columns, rows }: { columns: string[]; rows: Array<Record<s
       </table>
     </div>
   );
+}
+
+function HeartFailureTrajectories() {
+  return <>
+    <NoteCard title="WHF 與 DHF：心衰竭惡化和失代償有什麼不同？" open>
+      <p><strong>WHF 看原本的心衰竭是否正在惡化；DHF 看這次是否需要緊急開始或加強治療。</strong>兩者可以同時成立，也可以只符合其中一項。</p>
+      <SmallTable responsive columns={["判斷重點", "WHF（心衰竭惡化）", "DHF（心衰竭失代償）"]} rows={[
+        { 判斷重點: "英文全名", "WHF（心衰竭惡化）": "Worsening HF", "DHF（心衰竭失代償）": "Decompensated HF" },
+        { 判斷重點: "過去有 HF 診斷嗎？", "WHF（心衰竭惡化）": "必須已有 HF 診斷。", "DHF（心衰竭失代償）": "不一定，也可以是首次發病（de novo HF）。" },
+        { 判斷重點: "病程與線索", "WHF（心衰竭惡化）": "呼吸困難、水腫或活動耐受度逐漸惡化。可參考 NT-proBNP 趨勢與心臟影像。", "DHF（心衰竭失代償）": "可突然出現或逐漸加重，嚴重到需要緊急醫療處置。" },
+        { 判斷重點: "治療與就醫", "WHF（心衰竭惡化）": "不必等到加藥、非預期就診或住院才算。", "DHF（心衰竭失代償）": "需開始或加強治療。可能在非預期門診、急診或住院處理，不限住院。" },
+      ]} />
+      <p><strong>先找誘因：</strong>若這次症狀加重主要由急性冠心症、感染或未按時用藥引起，而非 HF 本身進展，依 2026 共識不歸為 WHF；仍可能符合 DHF。</p>
+      <p><strong>案例 1｜WHF，尚未失代償。</strong>原有 HFrEF，近兩週走路比以前更喘、下肢水腫加重、NT-proBNP 上升。評估後符合 HF 本身進展，但尚不需要緊急加強治療。</p>
+      <p><strong>案例 2｜WHF 合併 DHF。</strong>同一位病人後來喘到無法平躺，因肺水腫到急診接受靜脈注射 furosemide。原有 HF 持續惡化，現在也需要緊急加強治療。</p>
+      <p><strong>案例 3｜DHF，但不是 WHF。</strong>過去沒有 HF 診斷，這次因急性肺水腫住院，首次確診 HF 並立即接受治療。這是首次發病即失代償。</p>
+      <p>以上為教學案例。定義來源：<a href={hfSources.consensus}>2026 聯合共識原文</a>、<a href={hfSources.esc}>2026 ESC 心衰竭指引</a>。</p>
+    </NoteCard>
+    <NoteCard title="HF improvement、remission、recovery：改善、緩解與恢復" open>
+      <p><strong>一次 LVEF 正常，不代表已經恢復。</strong>還要看症狀、心臟結構與功能、生物標記，以及這些變化能否長期維持。</p>
+      <SmallTable responsive columns={["病程狀態", "判斷依據", "追蹤時怎麼看？"]} rows={[
+        { 病程狀態: "Improvement（改善）", 判斷依據: "LVEF 比過去提高，但仍有心臟結構異常或臨床症狀。", "追蹤時怎麼看？": "例如 LVEF 從 30% 升到 45%，但左心室仍擴大，活動時仍喘。" },
+        { 病程狀態: "Remission（緩解）", 判斷依據: "LVEF 回到正常，症狀輕微或消失，生物標記趨勢穩定。", "追蹤時怎麼看？": "即使日常活動不再喘、NT-proBNP 穩定，仍有復發風險。" },
+        { 病程狀態: "Recovery（恢復）", 判斷依據: "經長期追蹤，心臟結構、功能及生物標記持續正常，且沒有 HF 症狀。", "追蹤時怎麼看？": "只有少數病人達到。需看多次追蹤結果，不能只憑一次心臟超音波判定。" },
+      ]} />
+      <p><strong>EF 改善就能停藥嗎？</strong>不能只因 EF 回升或症狀消失就停藥。對 HFimpEF，即使沒有症狀，仍建議持續指引導向藥物治療（GDMT）並追蹤，以降低復發風險。</p>
+      <p>來源：<a href={hfSources.consensus}>2026 聯合共識：Trajectories of HF</a>、<a href={hfSources.acc}>2022 AHA/ACC/HFSA 指引摘要第 4 點</a>。</p>
+    </NoteCard>
+  </>;
 }
 
 export default function HeartFailureGuide() {
@@ -303,7 +343,7 @@ export default function HeartFailureGuide() {
         {([
           ["compare", "ESC vs AHA"],
           ["hfrEF", "慢性 HF 治療"],
-          ["decomp", "DHF / 急性失代償"],
+          ["decomp", "DHF / 心衰竭失代償"],
           ["notes", "讀書筆記"],
         ] as const).map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)} style={{ ...S.tabButton, ...(tab === id ? S.tabButtonActive : {}) }}>{label}</button>
@@ -477,6 +517,7 @@ export default function HeartFailureGuide() {
       {tab === "notes" && (
         <section style={S.section}>
           <div style={S.sectionTitle}>讀書筆記</div>
+          <HeartFailureTrajectories />
           <NoteCard title="Stage A-D 怎麼背？" open>
             <Bullets items={[
               "Stage A：有風險，還沒有結構心臟病或症狀。重點是 HTN、DM、obesity、CAD、生活型態。",
@@ -486,7 +527,10 @@ export default function HeartFailureGuide() {
             ]} />
           </NoteCard>
           <NoteCard title="HFimpEF 是什麼？">
-            <p>AHA 2022 特別強調 HFimpEF：原本 HFrEF，後來 LVEF 改善到 &gt;40%。重點是不要因為 EF 變好就直接停 GDMT，因為停藥後可能復發。ESC 2026 也強調即使 asymptomatic 或 LVEF improvement，FMT 仍建議維持在最高可耐受劑量；只有高度選擇、可逆病因完全改善者，才考慮在嚴密追蹤下逐步停藥。</p>
+            <p>HFimpEF（HF with improved EF）描述射出分率的變化，不等於 HF 已恢復。閱讀文獻時要看採用哪一版定義：</p>
+            <p><a href={hfSources.acc}>2022 AHA/ACC/HFSA 指引</a>：先前 LVEF ≤40%，追蹤時 &gt;40%。</p>
+            <p><a href={hfSources.consensus}>2026 聯合共識</a>：先前為 HFrEF，LVEF 增加至少 10 個百分點，且追蹤時 &gt;40%。例如從 38% 到 43% 只增加 5 個百分點，符合前者但不符合後者。</p>
+            <p>ESC 2026 建議即使症狀消失或 LVEF 改善，仍維持最高可耐受劑量的基礎治療（FMT）。只有少數病因可逆且已矯正的病人，才由專科評估是否在嚴密追蹤下逐步停藥。</p>
           </NoteCard>
           <NoteCard title="Cardiac glycoside / digoxin 在哪裡？">
             <p>ESC 2026 將 cardiac glycoside（digoxin 或 digitoxin）在 symptomatic HFrEF、LVEF &lt;=40%、已最佳 FMT 仍有症狀者，提升為 should be considered 以降低 HF hospitalization。合併 AF 且 beta-blocker 不足或不能用時，digoxin 也可作 rate control。這和你的 Digoxin TDM 工具可以接起來用。</p>
@@ -538,8 +582,9 @@ export default function HeartFailureGuide() {
             ]} />
           </NoteCard>
           <NoteCard title="來源與版本">
-            <p>ESC：2026 ESC Guidelines for the management of heart failure，官方 ESC guideline page 發布日期 2026-08-28，official slides 顯示 European Heart Journal 2026、doi: 10.1093/eurheartj/ehag100。</p>
-            <p>AHA：2022 AHA/ACC/HFSA Guideline for the Management of Heart Failure；ACC key perspectives last updated October 2023。</p>
+            <p><a href={hfSources.consensus}>AHA/ACC/ESC/WHF：Second Universal Definition of Heart Failure（2026）</a>。這是統一名詞與病程定義的專家共識，並非美國新版治療指引。<a href={hfSources.summary}>AHA 重點摘要第 5、7 點</a>。</p>
+            <p><a href={hfSources.esc}>2026 ESC Guidelines for the management of heart failure</a>，European Heart Journal 2026。</p>
+            <p>2022 AHA/ACC/HFSA Guideline for the Management of Heart Failure：<a href={hfSources.acc}>ACC 重點摘要</a>。</p>
             <p>左/右心衰竭判讀與 RV failure 處置：參考 AHA/ACC/HFSA HF guideline 對 HF 症狀、鬱血與 advanced HF 的整理；另參考 ATS/PMC review「Management of Acute Right Ventricular Failure in the Intensive Care Unit」與 2025 MICU RV failure review 對 RV preload、afterload、PVR、echo/PA catheter 監測的整理。</p>
           </NoteCard>
         </section>

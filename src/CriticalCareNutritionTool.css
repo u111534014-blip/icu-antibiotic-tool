@@ -1,0 +1,41 @@
+.nutrition-reference {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+
+.nutrition-reference th:first-child {
+  width: 23%;
+}
+
+.nutrition-reference td > strong {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  .nutrition-reference, .nutrition-reference tbody, .nutrition-reference tr {
+    display: block;
+  }
+
+  .nutrition-reference thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .nutrition-reference tbody th:first-child, .nutrition-reference td {
+    display: block;
+    width: auto;
+  }
+
+  .nutrition-reference tbody th {
+    background: #f1f5f9;
+  }
+
+  .nutrition-reference td > strong {
+    display: inline;
+    color: #0f766e;
+  }
+}
